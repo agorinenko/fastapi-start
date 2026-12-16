@@ -12,7 +12,9 @@ class CamelModel(BaseModel):
 
 
 class UserResponse(CamelModel):
+    """ Схема описания ответа о текущем пользователе (по результатам интроспекции IAM) """
     username: str | None = None
+    user_id: str | None = None
     email: str | None = None
 
 
