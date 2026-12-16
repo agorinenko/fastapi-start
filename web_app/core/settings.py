@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from dotenv import load_dotenv
+from http_misc import http_utils
 from pydantic import Field
 from pydantic_settings import BaseSettings
 
@@ -20,6 +21,15 @@ class AppSettings(BaseSettings):
     log_handler: str = Field(alias='LOGGING_DEFAULT_HANDLER', default='console')
     server_port: int = Field(alias='SERVER_PORT', default=8000)
     server_host: str = Field(alias='SERVER_HOST', default='localhost')
+
+    # IAM (аутентификация через сервис IAM).
+    # Креды интроспекции - OAuth-приложение "Introspection app" в БД сервиса IAM
+    # (таблица oauth2_provider_application). Пустые значения — осознанный выбор: без кредов
+    # IAM ответит 403 и аутентификация упадёт в 401 (fail-closed); заглушки не допускаются.
+    iam_base_url: str = Field(alias='IAM_BASE_URL', default='http://localhost:8000')
+    introspection_client_id: str = Field(alias='INTROSPECTION_CLIENT_ID', default='')
+    introspection_client_secret: str = Field(alias='INTROSPECTION_CLIENT_SECRET', default='')
+    iam_timeout: float = Field(alias='IAM_TIMEOUT', default=5.0)
 
     # Data base
     db_name: str = Field(alias='POSTGRES_DB', default='')
@@ -99,6 +109,15 @@ class AppSettings(BaseSettings):
     @property
     def log_dir(self) -> Path:
         return BASE_DIR / 'logs'
+
+    @property
+    def introspection_url(self) -> str:
+        return http_utils.join_str(self.iam_base_url, '/api/v2/oauth/introspect/', append_last_sep=True)
+
+    @property
+    def system_token_url(self) -> str:
+        """ Выдача токенов (password/client_credentials); задел для будущих service-to-service гейтвеев """
+        return http_utils.join_str(self.iam_base_url, '/api/v1/oauth/token/', append_last_sep=True)
 
 
 APP_SETTINGS = AppSettings()

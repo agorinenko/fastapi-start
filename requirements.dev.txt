@@ -2,6 +2,9 @@
 
 pylint
 
+# starlette.testclient (TestClient): httpx2 - преемник httpx, рекомендован starlette 1.10
+httpx2==2.18.1
+
 pytest
 pytest-asyncio
 

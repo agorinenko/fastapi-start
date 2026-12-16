@@ -4,7 +4,7 @@ from starlette.responses import JSONResponse
 
 from web_app.api.v1 import schemas
 from web_app.core import health_utils
-from web_app.core.dependencies import get_current_user
+from web_app.core.dependencies import CurrentUser, get_current_user
 from web_app.core.settings import APP_SETTINGS
 
 from web_app.celery import app
@@ -33,5 +33,16 @@ async def healthcheck():
     return JSONResponse(
         content=response.model_dump(by_alias=True),
         status_code=http_status
+    )
+
+
+@api_v1.get('/me/', response_model=schemas.UserResponse)
+async def current_user(user: CurrentUser = Depends(get_current_user)):
+    """ Текущий пользователь по результатам интроспекции токена в IAM """
+    extra_data = user.extra_data
+    return schemas.UserResponse(
+        username=user.username,
+        user_id=extra_data.user_id if extra_data else None,
+        email=extra_data.email if extra_data else None,
     )
 
